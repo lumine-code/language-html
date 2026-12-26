@@ -1,9 +1,11 @@
+const { describe, it } = require("node:test");
+const assert = require("node:assert/strict");
 const path = require("path");
 
 describe("HTML injection lifecycle", () => {
   it("restores one declarative injection per script after package reactivation", async () => {
     await lumine.packages.activatePackage(
-      path.resolve(__dirname, "..", "..", "language-javascript"),
+      path.resolve(__dirname, "../../..", "language-javascript"),
     );
 
     const openScript = async () => {
@@ -16,14 +18,14 @@ describe("HTML injection lifecycle", () => {
       const layers = editor.languageMode
         .getAllInjectionLayers()
         .filter((layer) => layer.grammar.scopeName === "source.js");
-      expect(layers.length).toBe(1);
-      expect(layers[0].tree.rootNode.hasError).toBe(false);
+      assert.equal(layers.length, 1);
+      assert.equal(layers[0].tree.rootNode.hasError, false);
       editor.destroy();
     };
 
     await openScript();
     await lumine.packages.deactivatePackage("language-html");
-    expect(lumine.grammars.grammarForScopeName("text.html.basic")).toBeUndefined();
+    assert.equal(lumine.grammars.grammarForScopeName("text.html.basic"), undefined);
     await openScript();
   });
 });

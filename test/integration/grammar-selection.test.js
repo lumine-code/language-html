@@ -1,3 +1,5 @@
+const { describe, beforeEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 
@@ -6,7 +8,7 @@ describe("HTML grammar selection", () => {
 
   beforeEach(async () => {
     const pkg = await lumine.packages.activatePackage("language-html");
-    expect(fs.realpathSync(pkg.path)).toBe(path.resolve(__dirname, ".."));
+    assert.equal(fs.realpathSync(pkg.path), path.resolve(__dirname, "../.."));
     grammar = lumine.grammars.grammarForScopeName("text.html.basic");
   });
 
@@ -19,7 +21,7 @@ describe("HTML grammar selection", () => {
       "<!-- -*- mode: html; coding: utf-8 -*- -->",
       "<!-- -*- coding: utf-8; mode: html; tab-width: 2 -*- -->",
     ]) {
-      expect(lumine.grammars.selectGrammar("modeline", text).scopeName).toBe("text.html.basic");
+      assert.equal(lumine.grammars.selectGrammar("modeline", text).scopeName, "text.html.basic");
     }
   });
 
@@ -33,23 +35,23 @@ describe("HTML grammar selection", () => {
       "vim: noexpandtab tabstop=2 ft=html:",
       "vim: foo=one\\ two ft=html:",
     ]) {
-      expect(lumine.grammars.selectGrammar("modeline", text).scopeName).toBe("text.html.basic");
+      assert.equal(lumine.grammars.selectGrammar("modeline", text).scopeName, "text.html.basic");
     }
     for (const text of ["vim: set ft=python:", "-*- mode: htmlish -*-"]) {
-      expect(grammar.firstLineRegex.test(text)).toBe(false);
+      assert.equal(grammar.firstLineRegex.test(text), false);
     }
   });
 
   it("does not repartition colons or whitespace after an invalid Vim prefix", () => {
     const source = grammar.firstLineRegex.source;
-    expect(source).not.toContain("\\w*");
+    assert.ok(!source.includes("\\w*"));
     // Stop before executing the large reproducer if an ambiguous empty-token
     // pattern has been restored, so the regression fails without hanging CI.
     if (source.includes("\\w*")) return;
 
     for (const text of ["vim:" + " : ".repeat(10000) + "x", "vim:" + " ".repeat(10000) + "x"]) {
-      expect(grammar.firstLineRegex.test(text)).toBe(false);
-      expect(lumine.grammars.selectGrammar("modeline", text).scopeName).not.toBe("text.html.basic");
+      assert.equal(grammar.firstLineRegex.test(text), false);
+      assert.notEqual(lumine.grammars.selectGrammar("modeline", text).scopeName, "text.html.basic");
     }
   });
 });

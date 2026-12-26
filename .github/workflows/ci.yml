@@ -32,13 +32,11 @@ jobs:
         run: npm run format:check
 
   integration:
-    # Run the Jasmine spec suite inside a real Lumine build; the specs exercise
+    # Run Node integration tests inside a real Lumine build; the specs exercise
     # the editor runtime (text editors, modal panels, and command dispatch).
     name: Lumine integration specs
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env:
-      LUMINE_JASMINE_REPORTER: list
     steps:
       - uses: actions/checkout@v7
         with:
@@ -76,13 +74,13 @@ jobs:
       - name: Install declared spec packages
         working-directory: lumine
         run: node script/install-spec-packages.js --package ../language-html --home "$RUNNER_TEMP/lumine-spec-home" --github-env "$GITHUB_ENV"
-      - name: Run the Jasmine spec suite
+      - name: Run Node integration tests
         working-directory: lumine
         timeout-minutes: 20
-        run: xvfb-run --auto-servernum npm start -- --test ../language-html/spec
+        run: xvfb-run --auto-servernum node script/test-renderer.js ../language-html/test/integration
       - name: Validate injection policies with worker syntax
         working-directory: lumine
         timeout-minutes: 20
         env:
           LUMINE_SYNTAX_EXECUTION: worker
-        run: xvfb-run --auto-servernum npm start -- --test ../language-html/spec/content-edit-policy-spec.js
+        run: xvfb-run --auto-servernum node script/test-renderer.js ../language-html/test/integration/content-edit-policy.test.js

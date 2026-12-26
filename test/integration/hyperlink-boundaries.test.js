@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const { Range } = require("lumine");
 
 describe("HTML destination boundaries", () => {
@@ -24,15 +26,18 @@ describe("HTML destination boundaries", () => {
       await editor.whenGrammarSettled();
       const range = new Range([0, 9], [0, 9 + source.length]);
       for (const column of [range.start.column, range.start.column + 10, range.end.column - 1])
-        expect(editor.bufferRangeForScopeAtPosition(".markup.underline.link", [0, column])).toEqual(
+        assert.deepEqual(
+          editor.bufferRangeForScopeAtPosition(".markup.underline.link", [0, column]),
           range,
         );
-      expect(
+      assert.equal(
         editor.bufferRangeForScopeAtPosition(".markup.underline.link", [0, 8]),
-      ).toBeUndefined();
-      expect(
+        undefined,
+      );
+      assert.equal(
         editor.bufferRangeForScopeAtPosition(".markup.underline.link", range.end),
-      ).toBeUndefined();
+        undefined,
+      );
     });
   }
 
@@ -40,12 +45,14 @@ describe("HTML destination boundaries", () => {
     const source = "https://example.com/manual.pdf";
     editor.setText(`<div data-note="\\href{${source}}{Manual}"></div><!-- ${source}. -->`);
     await editor.whenGrammarSettled();
-    expect(editor.bufferRangeForScopeAtPosition(".markup.underline.link", [0, 25])).toEqual(
+    assert.deepEqual(
+      editor.bufferRangeForScopeAtPosition(".markup.underline.link", [0, 25]),
       new Range([0, 22], [0, 22 + source.length]),
     );
     const text = editor.getText();
     const start = text.lastIndexOf(source);
-    expect(editor.bufferRangeForScopeAtPosition(".markup.underline.link", [0, start])).toEqual(
+    assert.deepEqual(
+      editor.bufferRangeForScopeAtPosition(".markup.underline.link", [0, start]),
       new Range([0, start], [0, start + source.length]),
     );
   });
@@ -58,12 +65,16 @@ describe("HTML destination boundaries", () => {
       await editor.whenGrammarSettled();
       const start = text.indexOf(source);
       const range = new Range([0, start], [0, start + source.length]);
-      expect(editor.bufferRangeForScopeAtPosition(".markup.underline.link", range.start))
-        .withContext(name)
-        .toEqual(range);
-      expect(editor.bufferRangeForScopeAtPosition(".markup.underline.link", range.end))
-        .withContext(name)
-        .toBeUndefined();
+      assert.deepEqual(
+        editor.bufferRangeForScopeAtPosition(".markup.underline.link", range.start),
+        range,
+        name,
+      );
+      assert.equal(
+        editor.bufferRangeForScopeAtPosition(".markup.underline.link", range.end),
+        undefined,
+        name,
+      );
     }
   });
 
@@ -77,16 +88,22 @@ describe("HTML destination boundaries", () => {
         const start = text.indexOf(source);
         const range = new Range([0, start], [0, start + source.length]);
         for (let column = start; column < range.end.column; column++) {
-          expect(editor.bufferRangeForScopeAtPosition(".markup.underline.link.html", [0, column]))
-            .withContext(`${name} with ${JSON.stringify(quote)}`)
-            .toEqual(range);
+          assert.deepEqual(
+            editor.bufferRangeForScopeAtPosition(".markup.underline.link.html", [0, column]),
+            range,
+            `${name} with ${JSON.stringify(quote)}`,
+          );
         }
-        expect(editor.bufferRangeForScopeAtPosition(".markup.underline.link", [0, start - 1]))
-          .withContext(name)
-          .toBeUndefined();
-        expect(editor.bufferRangeForScopeAtPosition(".markup.underline.link", range.end))
-          .withContext(name)
-          .toBeUndefined();
+        assert.equal(
+          editor.bufferRangeForScopeAtPosition(".markup.underline.link", [0, start - 1]),
+          undefined,
+          name,
+        );
+        assert.equal(
+          editor.bufferRangeForScopeAtPosition(".markup.underline.link", range.end),
+          undefined,
+          name,
+        );
       }
     }
   });
@@ -101,9 +118,11 @@ describe("HTML destination boundaries", () => {
       editor.setText(text);
       await editor.whenGrammarSettled();
       const start = text.indexOf(source);
-      expect(editor.bufferRangeForScopeAtPosition(".markup.underline.link.html", [0, start]))
-        .withContext(name)
-        .toEqual(new Range([0, start], [0, start + source.length]));
+      assert.deepEqual(
+        editor.bufferRangeForScopeAtPosition(".markup.underline.link.html", [0, start]),
+        new Range([0, start], [0, start + source.length]),
+        name,
+      );
     }
   });
 
@@ -114,9 +133,11 @@ describe("HTML destination boundaries", () => {
       editor.setText(text);
       await editor.whenGrammarSettled();
       for (let column = 0; column < text.length; column++) {
-        expect(editor.bufferRangeForScopeAtPosition(".markup.underline.link", [0, column]))
-          .withContext(source)
-          .toBeUndefined();
+        assert.equal(
+          editor.bufferRangeForScopeAtPosition(".markup.underline.link", [0, column]),
+          undefined,
+          source,
+        );
       }
     }
   });
